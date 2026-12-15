@@ -10,11 +10,11 @@ O código será organizado em camadas, com um agente investigador e ferramentas 
 
 ## Estado do projeto
 
-O projeto está em fase inicial. Configuração do ambiente, dependências e funcionalidades serão adicionadas em etapas próprias, conforme os requisitos aprovados.
+O projeto está em fase inicial. O ambiente e as dependências de base estão configurados; as funcionalidades serão adicionadas em etapas próprias, conforme os requisitos aprovados.
 
 ## Ambiente de desenvolvimento
 
-Use Python 3.14. A configuração foi verificada com Python 3.14.3. O projeto ainda não possui dependências de aplicação nem um comando executável; esses itens serão definidos nas tarefas correspondentes.
+Use Python 3.14. A configuração foi verificada com Python 3.14.3. As dependências de base estão declaradas no `pyproject.toml`; o projeto ainda não possui um comando executável, que será definido em uma tarefa posterior.
 
 ### Windows (PowerShell)
 
@@ -53,3 +53,29 @@ python -m pip --version
 ```
 
 Para sair do ambiente, execute `deactivate`.
+
+## Instalação das dependências
+
+Com o ambiente virtual ativo na raiz do repositório, instale o AgentOps e suas dependências:
+
+```sh
+python -m pip install -e .
+```
+
+O modo editável instala o pacote a partir do código em `src/agentops`, sem copiar os arquivos para dentro do ambiente virtual. Ainda não há um comando de execução da aplicação.
+
+## Chave da API Gemini
+
+Copie `.env.example` para `.env` e preencha `GOOGLE_API_KEY` com uma chave criada no Google AI Studio. No PowerShell:
+
+```powershell
+Copy-Item .env.example .env
+```
+
+No Linux ou macOS:
+
+```sh
+cp .env.example .env
+```
+
+O `.env` é ignorado pelo Git. Nunca coloque a chave real em `.env.example`, no README ou em arquivos versionados. A leitura e validação da configuração pela aplicação serão implementadas em uma tarefa posterior.

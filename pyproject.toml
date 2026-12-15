@@ -1,0 +1,20 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "agentops"
+version = "0.1.0"
+description = "CLI para investigar problemas em aplicações Python a partir de logs."
+readme = "README.md"
+requires-python = ">=3.14,<4.0"
+dependencies = [
+    "llama-index-core>=0.14.26,<0.15",
+    "llama-index-llms-google-genai>=0.12.1,<0.13",
+    "python-dotenv>=1.2.4,<2",
+    "rich>=15.0.0,<16",
+]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+include = ["agentops*"]
