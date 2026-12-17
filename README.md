@@ -78,4 +78,4 @@ No Linux ou macOS:
 cp .env.example .env
 ```
 
-O `.env` é ignorado pelo Git. Nunca coloque a chave real em `.env.example`, no README ou em arquivos versionados. A leitura e validação da configuração pela aplicação serão implementadas em uma tarefa posterior.
+O `.env` é ignorado pelo Git. Nunca coloque a chave real em `.env.example`, no README ou em arquivos versionados. A aplicação carrega e valida essa configuração por `agentops.application.config.load_settings`. Uma variável `GOOGLE_API_KEY` definida no ambiente do processo tem precedência sobre o valor de `.env`. Se a chave estiver ausente ou vazia, o carregamento falha com uma mensagem que identifica a configuração sem revelar seu conteúdo.
