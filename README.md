@@ -12,6 +12,23 @@ O código será organizado em camadas, com um agente investigador e ferramentas 
 
 O projeto está em fase inicial. O ambiente e as dependências de base estão configurados; as funcionalidades serão adicionadas em etapas próprias, conforme os requisitos aprovados.
 
+## Banco local e evolução do esquema
+
+O histórico usa SQLite, sem serviço externo. A inicialização é feita por
+`agentops.infrastructure.database.initialize_database(caminho)`; o diretório
+pai é criado quando necessário. A função pode ser chamada repetidamente e
+cria as tabelas `investigations` e `schema_version` caso ainda não existam.
+
+`investigations` reserva os campos básicos para o histórico: identificador,
+caminho do arquivo de origem, data de criação, status, resultado estruturado
+em JSON e caminho opcional do relatório. A persistência e as operações de
+repositório serão implementadas em tarefa própria.
+
+A tabela `schema_version` registra a versão inteira do esquema. Alterações
+futuras devem ser implementadas como migrações incrementais, cada uma
+executada em transação e registrada nessa tabela; não se deve recriar nem
+apagar o banco para atualizar o esquema. A versão inicial é 1.
+
 ## Ambiente de desenvolvimento
 
 Use Python 3.14. A configuração foi verificada com Python 3.14.3. As dependências de base estão declaradas no `pyproject.toml`; o projeto ainda não possui um comando executável, que será definido em uma tarefa posterior.
