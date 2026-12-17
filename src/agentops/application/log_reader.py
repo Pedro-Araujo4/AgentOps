@@ -2,10 +2,11 @@
 
 from dataclasses import dataclass
 from pathlib import Path
+import stat
 
 
 class LogReadError(ValueError):
-    """Indica que um arquivo de log não pôde ser lido como texto UTF-8."""
+    """Indica que um arquivo de log é inválido ou não pôde ser lido."""
 
 
 @dataclass(frozen=True, slots=True)
@@ -29,11 +30,25 @@ def read_log_file(path: Path) -> LogContent:
         raise LogReadError("Formato não suportado; informe um arquivo .log ou .txt.")
 
     try:
+        file_mode = source_path.stat().st_mode
+    except FileNotFoundError as error:
+        raise LogReadError(f"Arquivo não encontrado: {source_path}") from error
+    except PermissionError as error:
+        raise LogReadError(f"Sem permissão para acessar o arquivo: {source_path}") from error
+    except OSError as error:
+        raise LogReadError(f"Não foi possível acessar o arquivo: {source_path}") from error
+
+    if not stat.S_ISREG(file_mode):
+        raise LogReadError(f"O caminho informado não é um arquivo regular: {source_path}")
+
+    try:
         content = source_path.read_text(encoding="utf-8-sig")
     except UnicodeDecodeError as error:
         raise LogReadError(
             f"Não foi possível decodificar o arquivo como UTF-8: {source_path}"
         ) from error
+    except PermissionError as error:
+        raise LogReadError(f"Sem permissão para ler o arquivo: {source_path}") from error
     except OSError as error:
         raise LogReadError(f"Não foi possível ler o arquivo: {source_path}") from error
 
