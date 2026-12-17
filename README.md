@@ -19,10 +19,14 @@ O histórico usa SQLite, sem serviço externo. A inicialização é feita por
 pai é criado quando necessário. A função pode ser chamada repetidamente e
 cria as tabelas `investigations` e `schema_version` caso ainda não existam.
 
-`investigations` reserva os campos básicos para o histórico: identificador,
+`investigations` armazena os campos básicos do histórico: identificador,
 caminho do arquivo de origem, data de criação, status, resultado estruturado
-em JSON e caminho opcional do relatório. A persistência e as operações de
-repositório serão implementadas em tarefa própria.
+em JSON e caminho opcional do relatório. `InvestigationRepository` permite
+recuperar um registro pelo identificador, listar o histórico do mais recente
+para o mais antigo e pesquisar por trecho do identificador ou caminho do
+arquivo, sem diferenciar maiúsculas de minúsculas. Cada consulta abre uma
+conexão ao arquivo SQLite, então o histórico permanece disponível entre
+execuções da aplicação.
 
 A tabela `schema_version` registra a versão inteira do esquema. Alterações
 futuras devem ser implementadas como migrações incrementais, cada uma

@@ -1,8 +1,8 @@
 """Testes do repositório de investigações SQLite."""
 
 import tempfile
-import unittest
 import sqlite3
+import unittest
 from pathlib import Path
 
 from agentops.domain.investigation import Investigation
@@ -81,6 +81,69 @@ class InvestigationRepositoryTests(unittest.TestCase):
                 repository.save(Investigation("same-id", "second.log", "failed"))
 
             self.assertEqual(repository.get_by_id("same-id").source_path, "first.log")
+
+    def test_lists_investigations_newest_first(self):
+        with tempfile.TemporaryDirectory() as directory:
+            database_path = Path(directory) / "agentops.db"
+            initialize_database(database_path)
+            repository = InvestigationRepository(database_path)
+            repository.save(
+                Investigation("older", "old.log", "completed", created_at="2026-01-01T00:00:00Z")
+            )
+            repository.save(
+                Investigation("newer", "new.log", "completed", created_at="2026-01-02T00:00:00Z")
+            )
+
+            listed = repository.list_all()
+
+        self.assertEqual([item.id for item in listed], ["newer", "older"])
+
+    def test_search_matches_identifier_and_file_name_case_insensitively(self):
+        with tempfile.TemporaryDirectory() as directory:
+            database_path = Path(directory) / "agentops.db"
+            initialize_database(database_path)
+            repository = InvestigationRepository(database_path)
+            repository.save(Investigation("service-crash", "logs/Payment-API.LOG", "completed"))
+            repository.save(Investigation("other", "logs/worker.txt", "failed"))
+
+            by_id = repository.search("CRASH")
+            by_file_name = repository.search("payment-api")
+
+        self.assertEqual([item.id for item in by_id], ["service-crash"])
+        self.assertEqual([item.id for item in by_file_name], ["service-crash"])
+
+    def test_search_returns_empty_for_blank_or_unknown_query(self):
+        with tempfile.TemporaryDirectory() as directory:
+            database_path = Path(directory) / "agentops.db"
+            initialize_database(database_path)
+            repository = InvestigationRepository(database_path)
+
+            self.assertEqual(repository.search("  "), [])
+            self.assertEqual(repository.search("not-found"), [])
+
+    def test_search_treats_like_wildcards_as_literal_text(self):
+        with tempfile.TemporaryDirectory() as directory:
+            database_path = Path(directory) / "agentops.db"
+            initialize_database(database_path)
+            repository = InvestigationRepository(database_path)
+            repository.save(Investigation("literal_100%", "logs/a.log", "completed"))
+            repository.save(Investigation("literalX100x", "logs/b.log", "completed"))
+
+            results = repository.search("100%")
+
+        self.assertEqual([item.id for item in results], ["literal_100%"])
+
+    def test_history_is_available_after_reopening_database_connection(self):
+        with tempfile.TemporaryDirectory() as directory:
+            database_path = Path(directory) / "agentops.db"
+            initialize_database(database_path)
+            InvestigationRepository(database_path).save(
+                Investigation("persistent", "logs/app.log", "completed")
+            )
+
+            results = InvestigationRepository(database_path).search("app.log")
+
+        self.assertEqual([item.id for item in results], ["persistent"])
 
 
 if __name__ == "__main__":

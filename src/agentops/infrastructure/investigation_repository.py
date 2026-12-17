@@ -9,7 +9,7 @@ from agentops.domain.investigation import Investigation
 
 
 class InvestigationRepository:
-    """Salva e recupera investigações pelo identificador."""
+    """Salva, lista e pesquisa investigações persistidas."""
 
     def __init__(self, database_path: Path) -> None:
         self._database_path = Path(database_path)
@@ -60,9 +60,49 @@ class InvestigationRepository:
                 (investigation_id,),
             ).fetchone()
 
-        if row is None:
-            return None
+        return self._to_investigation(row) if row is not None else None
 
+    def list_all(self) -> list[Investigation]:
+        """Lista todas as investigações, da mais recente para a mais antiga."""
+        with closing(sqlite3.connect(self._database_path)) as connection:
+            connection.row_factory = sqlite3.Row
+            rows = connection.execute(
+                """SELECT id, source_path, created_at, status, result_json, report_path
+                   FROM investigations
+                   ORDER BY created_at DESC, id ASC"""
+            ).fetchall()
+
+        return [self._to_investigation(row) for row in rows]
+
+    def search(self, query: str) -> list[Investigation]:
+        """Pesquisa por trecho do identificador ou caminho/nome do arquivo.
+
+        A busca ignora diferenças entre maiúsculas e minúsculas. Caracteres
+        ``%`` e ``_`` informados pelo usuário são tratados literalmente.
+        """
+        term = query.strip()
+        if not term:
+            return []
+
+        escaped_term = (
+            term.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
+        )
+        pattern = f"%{escaped_term}%"
+        with closing(sqlite3.connect(self._database_path)) as connection:
+            connection.row_factory = sqlite3.Row
+            rows = connection.execute(
+                """SELECT id, source_path, created_at, status, result_json, report_path
+                   FROM investigations
+                   WHERE id LIKE ? ESCAPE '\\' COLLATE NOCASE
+                      OR source_path LIKE ? ESCAPE '\\' COLLATE NOCASE
+                   ORDER BY created_at DESC, id ASC""",
+                (pattern, pattern),
+            ).fetchall()
+
+        return [self._to_investigation(row) for row in rows]
+
+    @staticmethod
+    def _to_investigation(row: sqlite3.Row) -> Investigation:
         result = json.loads(row["result_json"]) if row["result_json"] is not None else None
         return Investigation(
             id=row["id"],
