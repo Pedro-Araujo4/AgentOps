@@ -139,6 +139,13 @@ provedor, a consulta retorna `unavailable`; falhas comunicadas pelo provedor
 retornam `error`. A recuperação pelo índice local será implementada nas
 BO-14 a BO-16. As consultas ao provedor são verificadas com respostas simuladas.
 
+## Documentação Python local
+
+A BO-14 preserva a distribuição oficial em texto da série Python 3.14 em
+`docs/python/3.14/`. Para verificar e extrair o corpus, execute
+`python scripts/prepare_python_docs.py`. A origem, o hash e a política de
+atualização estão descritos em [docs/python/README.md](docs/python/README.md).
+
 O contexto é enviado ao Gemini durante a investigação, o que pode consumir
 cota da API.
 Respostas inválidas ou falhas de execução geram `InvestigationError`.

@@ -1,0 +1,8 @@
+{
+  "python_version": "3.14",
+  "source_url": "https://docs.python.org/3.14/archives/python-3.14-docs-text.zip",
+  "documentation_url": "https://docs.python.org/3.14/",
+  "archive": "python-3.14-docs-text.zip",
+  "archive_root": "python-3.14-docs-text",
+  "sha256": "0e996c2e7f2b3f6b9c6daff150be59fed9df924c1878d86df14a52612233ae80"
+}

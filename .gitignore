@@ -14,6 +14,7 @@ venv/
 # Logs and generated investigation reports
 *.log
 reports/
+docs/python/*/extracted/
 
 # Test, type-checker, and linter caches
 .pytest_cache/
