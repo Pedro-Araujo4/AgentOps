@@ -128,9 +128,19 @@ com fatos, causas prováveis e hipóteses. Cada fato inclui o número da linha
 antes de aceitar o resultado. A correspondência do trecho não comprova que
 a interpretação do modelo esteja correta.
 
-O agente não recebe ferramentas para executar comandos ou alterar arquivos.
+O agente recebe ferramentas para consultar até 100 linhas do log carregado,
+analisar erros com o analisador determinístico e solicitar trechos da documentação
+Python. As linhas começam em 1. As ferramentas não recebem caminhos de arquivos
+e não oferecem escrita ou execução de comandos.
+
+`LlamaInvestigator` aceita opcionalmente um provedor que implemente
+`DocumentationQuery`. Cada trecho contém texto, fonte e versão Python. Sem
+provedor, a consulta retorna `unavailable`; falhas comunicadas pelo provedor
+retornam `error`. A recuperação pelo índice local será implementada nas
+BO-14 a BO-16. As consultas ao provedor são verificadas com respostas simuladas.
+
 O contexto é enviado ao Gemini durante a investigação, o que pode consumir
-cota da API. A integração de ferramentas especializadas será feita na BO-13.
+cota da API.
 Respostas inválidas ou falhas de execução geram `InvestigationError`.
 
 Exemplo de uso em código Python, com a configuração Gemini disponível

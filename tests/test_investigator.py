@@ -55,14 +55,17 @@ class InvestigatorTests(unittest.IsolatedAsyncioTestCase):
         self.addCleanup(patch.stopall)
 
     @patch("agentops.infrastructure.gemini_client.GoogleGenAI.achat_with_tools")
-    async def test_agent_returns_structured_result_without_tools(self, chat):
+    async def test_agent_returns_structured_result_with_read_tools(self, chat):
         chat.return_value = ChatResponse(message=ChatMessage(
             role="assistant", content=json.dumps(RESULT),
         ))
         investigator = LlamaInvestigator(Settings(google_api_key="test-key"))
         result = await investigator.investigate(LOG)
         self.assertEqual(result.facts[0].evidence.line, 2)
-        self.assertEqual(chat.await_args.kwargs["tools"], [])
+        tools = chat.await_args.kwargs["tools"]
+        self.assertEqual({tool.metadata.name for tool in tools}, {
+            "get_log_excerpt", "analyze_current_log", "query_python_documentation",
+        })
 
     @patch("agentops.infrastructure.gemini_client.GoogleGenAI.achat_with_tools")
     async def test_invalid_response_and_service_failure(self, chat):
