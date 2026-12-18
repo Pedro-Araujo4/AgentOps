@@ -15,6 +15,7 @@ venv/
 *.log
 reports/
 docs/python/*/extracted/
+data/indexes/
 
 # Test, type-checker, and linter caches
 .pytest_cache/

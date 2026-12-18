@@ -166,3 +166,35 @@ print(result)
 
 Os testes do agente usam respostas simuladas e podem ser executados com
 `python -m unittest discover -s tests -p "test_investigator.py" -v`.
+
+## Indexação da documentação Python
+
+Com as dependências instaladas e `GOOGLE_API_KEY` configurada, execute na raiz
+do projeto
+
+```powershell
+python scripts/build_python_index.py
+```
+
+O comando verifica o ZIP da BO-14 e grava o índice em
+`data/indexes/python/3.14/`. A geração envia os trechos da documentação pública
+ao Gemini para produzir embeddings e pode consumir cota da API. O índice fica
+em disco e é ignorado pelo Git. Uma execução com a mesma configuração reutiliza
+o índice salvo.
+
+Para reconstruir explicitamente, execute
+
+```powershell
+python scripts/build_python_index.py --rebuild
+```
+
+O índice anterior é preservado enquanto o novo é criado. Se a configuração ou o
+corpus mudar, o comando solicita a reconstrução. O modelo de embeddings usado é
+`gemini-embedding-001`. A divisão usa aproximadamente 384 palavras por trecho,
+com sobreposição de 48 palavras. Esses valores não representam tokens do Gemini.
+
+Os testes locais não acessam a API e usam embeddings simulados
+
+```powershell
+python -m unittest discover -s tests -p "test_python_*.py" -v
+```

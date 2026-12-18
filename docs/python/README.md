@@ -41,4 +41,15 @@ Remova a pasta `extracted` gerada e execute a preparação e os testes.
 Uma mudança de série exige revisar a compatibilidade e adaptar o preparador.
 
 Os arquivos `copyright.txt` e `license.txt` são preservados na distribuição.
-O índice vetorial e a consulta aos textos serão tratados nas etapas seguintes.
+## Índice vetorial
+
+O índice lê os textos diretamente do ZIP após verificar seu SHA-256. Os arquivos
+de licença e copyright não entram no índice. Cada trecho preserva o caminho,
+a versão e a URL da documentação. A extração não é necessária para indexar.
+
+O índice é salvo em `data/indexes/python/3.14/` e pode ser reconstruído a partir
+do ZIP e da configuração. Ele é ignorado pelo Git. O manifesto do índice registra
+o hash do corpus, o modelo e os parâmetros de divisão.
+
+A atualização da documentação exige reconstruir o índice. A consulta dos trechos
+será implementada na BO-16.
