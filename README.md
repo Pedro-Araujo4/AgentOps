@@ -100,3 +100,20 @@ cp .env.example .env
 ```
 
 O `.env` é ignorado pelo Git. Nunca coloque a chave real em `.env.example`, no README ou em arquivos versionados. A aplicação carrega e valida essa configuração por `agentops.application.config.load_settings`. Uma variável `GOOGLE_API_KEY` definida no ambiente do processo tem precedência sobre o valor de `.env`. Se a chave estiver ausente ou vazia, o carregamento falha com uma mensagem que identifica a configuração sem revelar seu conteúdo.
+
+## Integração Gemini
+
+`GEMINI_MODEL` seleciona o modelo usado pelo adaptador `GoogleGenAI` do
+LlamaIndex. O padrão é `gemini-3.5-flash-lite`. A variável do processo tem
+precedência sobre o arquivo `.env`. A disponibilidade depende da conta e do serviço.
+
+Para verificar a comunicação, com o pacote instalado e a chave configurada, execute
+`python scripts/check_gemini.py` na raiz do projeto. O comando consulta os dados
+do modelo e envia uma mensagem fixa curta ao Gemini. A chamada pode consumir
+cota da conta. O script informa sucesso ou falha sem imprimir a chave ou a resposta.
+
+O cliente limita o tempo de espera e desativa novas tentativas automáticas.
+Falhas de acesso, modelo indisponível, limite de uso e indisponibilidade do
+serviço recebem mensagens próprias quando identificadas pela API. Os testes locais
+podem ser executados com `python -m unittest discover -s tests -v` e usam respostas
+simuladas para a integração.

@@ -1,6 +1,6 @@
 """Carregamento e validação central das configurações da aplicação."""
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 import os
 from pathlib import Path
 from typing import Mapping
@@ -16,7 +16,8 @@ class ConfigurationError(ValueError):
 class Settings:
     """Configurações necessárias para executar a aplicação."""
 
-    google_api_key: str
+    google_api_key: str = field(repr=False)
+    gemini_model: str = "gemini-3.5-flash-lite"
 
 
 def load_settings(
@@ -40,4 +41,10 @@ def load_settings(
             "Defina a variável de ambiente ou preencha-a no arquivo .env."
         )
 
-    return Settings(google_api_key=raw_api_key.strip())
+    raw_model = process_environment.get("GEMINI_MODEL")
+    if raw_model is None:
+        raw_model = file_values.get("GEMINI_MODEL", "gemini-3.5-flash-lite")
+    if raw_model is None or not raw_model.strip():
+        raise ConfigurationError("Configuração inválida: GEMINI_MODEL deve ter um nome.")
+
+    return Settings(google_api_key=raw_api_key.strip(), gemini_model=raw_model.strip())

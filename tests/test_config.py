@@ -9,6 +9,20 @@ from agentops.application.config import ConfigurationError, Settings, load_setti
 
 
 class LoadSettingsTests(unittest.TestCase):
+    def test_model_defaults_and_environment_precedence(self):
+        with tempfile.TemporaryDirectory() as directory:
+            env_file = Path(directory) / ".env"
+            env_file.write_text("GOOGLE_API_KEY=key\n", encoding="utf-8")
+            self.assertEqual(load_settings(env_file, {}).gemini_model, "gemini-3.5-flash-lite")
+            env_file.write_text("GOOGLE_API_KEY=key\nGEMINI_MODEL=file-model\n", encoding="utf-8")
+            settings = load_settings(env_file, {"GEMINI_MODEL": " process-model "})
+            self.assertEqual(settings.gemini_model, "process-model")
+
+    def test_blank_model_is_rejected(self):
+        with tempfile.TemporaryDirectory() as directory:
+            with self.assertRaisesRegex(ConfigurationError, "GEMINI_MODEL"):
+                load_settings(Path(directory) / ".env", {"GOOGLE_API_KEY": "key", "GEMINI_MODEL": " "})
+
     def test_loads_api_key_from_dotenv_file(self):
         with tempfile.TemporaryDirectory() as directory:
             env_file = Path(directory) / ".env"
