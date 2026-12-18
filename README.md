@@ -117,3 +117,35 @@ Falhas de acesso, modelo indisponível, limite de uso e indisponibilidade do
 serviço recebem mensagens próprias quando identificadas pela API. Os testes locais
 podem ser executados com `python -m unittest discover -s tests -v` e usam respostas
 simuladas para a integração.
+
+## Agente investigador
+
+`LlamaInvestigator` recebe o texto de um log já carregado e usa um único
+`FunctionAgent` do LlamaIndex com o Gemini configurado. A chamada
+`await investigator.investigate(contexto)` retorna um `InvestigationResult`
+com fatos, causas prováveis e hipóteses. Cada fato inclui o número da linha
+(começando em 1) e um trecho literal do log. O código valida essa referência
+antes de aceitar o resultado. A correspondência do trecho não comprova que
+a interpretação do modelo esteja correta.
+
+O agente não recebe ferramentas para executar comandos ou alterar arquivos.
+O contexto é enviado ao Gemini durante a investigação, o que pode consumir
+cota da API. A integração de ferramentas especializadas será feita na BO-13.
+Respostas inválidas ou falhas de execução geram `InvestigationError`.
+
+Exemplo de uso em código Python, com a configuração Gemini disponível
+no ambiente ou no arquivo `.env`.
+
+```python
+import asyncio
+
+from agentops.application.config import load_settings
+from agentops.infrastructure.llama_investigator import LlamaInvestigator
+
+investigator = LlamaInvestigator(load_settings())
+result = asyncio.run(investigator.investigate("ERROR: FileNotFoundError: config.json"))
+print(result)
+```
+
+Os testes do agente usam respostas simuladas e podem ser executados com
+`python -m unittest discover -s tests -p "test_investigator.py" -v`.
