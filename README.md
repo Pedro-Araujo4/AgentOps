@@ -134,10 +134,11 @@ Python. As linhas começam em 1. As ferramentas não recebem caminhos de arquivo
 e não oferecem escrita ou execução de comandos.
 
 `LlamaInvestigator` aceita opcionalmente um provedor que implemente
-`DocumentationQuery`. Cada trecho contém texto, fonte e versão Python. Sem
+`DocumentationQuery`. Cada trecho recuperado contém texto, fonte, URL oficial
+e versão Python. Sem
 provedor, a consulta retorna `unavailable`; falhas comunicadas pelo provedor
-retornam `error`. A recuperação pelo índice local será implementada nas
-BO-14 a BO-16. As consultas ao provedor são verificadas com respostas simuladas.
+retornam `error`. A recuperação pelo índice local está disponível por
+`PythonDocumentationQuery`.
 
 ## Documentação Python local
 
@@ -198,3 +199,41 @@ Os testes locais não acessam a API e usam embeddings simulados
 ```powershell
 python -m unittest discover -s tests -p "test_python_*.py" -v
 ```
+
+## Consulta à documentação Python
+
+Após criar o índice, forneça o recuperador ao agente em código Python.
+
+```python
+from pathlib import Path
+
+from agentops.application.config import load_settings
+from agentops.infrastructure.llama_investigator import LlamaInvestigator
+from agentops.infrastructure.python_documentation import PythonDocumentationQuery
+from agentops.infrastructure.python_index import (
+    DEFAULT_EMBEDDING_MODEL,
+    create_gemini_embedding,
+)
+
+settings = load_settings()
+model = create_gemini_embedding(settings.google_api_key)
+documentation = PythonDocumentationQuery(
+    Path("data/indexes/python/3.14"),
+    model,
+    model_name=DEFAULT_EMBEDDING_MODEL,
+    top_k=4,
+)
+excerpts = documentation.query("What is FileNotFoundError?")
+investigator = LlamaInvestigator(settings, documentation=documentation)
+```
+
+O índice deve ter sido criado com o mesmo modelo de embeddings. A consulta
+gera uma representação numérica da pergunta pelo Gemini e pode consumir cota.
+O recuperador lê o índice existente e retorna até `top_k` trechos ordenados
+por similaridade. A similaridade indica proximidade entre textos e não comprova
+uma causa da investigação. Um índice ausente ou incompatível gera
+`DocumentationQueryError` ao criar o provedor.
+
+Os testes de recuperação usam um índice temporário e embeddings determinísticos
+sem acessar o Gemini. Execute
+`python -m unittest discover -s tests -p "test_python_documentation.py" -v`.

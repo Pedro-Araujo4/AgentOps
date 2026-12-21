@@ -52,4 +52,8 @@ do ZIP e da configuração. Ele é ignorado pelo Git. O manifesto do índice reg
 o hash do corpus, o modelo e os parâmetros de divisão.
 
 A atualização da documentação exige reconstruir o índice. A consulta dos trechos
-será implementada na BO-16.
+é feita por `PythonDocumentationQuery`, que carrega o índice existente e
+recupera até quatro trechos por padrão. Cada resultado inclui texto, caminho,
+URL oficial e versão. A consulta usa o mesmo modelo de embeddings da indexação
+e pode acessar o Gemini para representar a pergunta. Consulte o README da raiz
+para um exemplo de uso com o agente.

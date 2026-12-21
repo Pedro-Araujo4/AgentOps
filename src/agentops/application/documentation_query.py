@@ -11,6 +11,7 @@ class DocumentationExcerpt:
     text: str
     source: str
     python_version: str
+    url: str | None = None
 
 
 class DocumentationQueryError(RuntimeError):
