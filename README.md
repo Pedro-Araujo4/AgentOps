@@ -275,3 +275,38 @@ chave ou acesso à rede.
 ```powershell
 .\.venv\Scripts\python.exe -m unittest discover -s tests -p "test_investigation_workflow.py" -v
 ```
+
+## Contrato do relatório
+
+`InvestigationReport` representa os dados que serão usados para gerar o
+relatório. A versão 1 inclui o caminho de origem, erros confirmados pelo
+analisador, observações do agente, causas prováveis, hipóteses, recomendações,
+fontes e limitações. Erros e observações exigem trechos do log com linhas
+numeradas a partir de 1. As explicações podem incluir referências de linha
+quando disponíveis. As referências documentais fornecem contexto e não
+comprovam uma causa. As recomendações podem ficar vazias, pois o agente atual
+não as produz.
+
+```python
+from agentops.application.report_builder import build_report
+from agentops.domain.report import InvestigationReport
+
+# workflow_result é o resultado retornado por InvestigationWorkflow.run.
+report = build_report(workflow_result)
+data = report.to_dict()
+restored = InvestigationReport.from_dict(data)
+# Quando o texto original estiver disponível, confira os trechos e as linhas.
+restored.validate_evidence(log_text)
+```
+
+O conversor usa os dados já coletados. Tracebacks incompletos são registrados
+como limitações. A validação estrutural verifica os campos e a versão. A
+verificação contra o texto confirma a correspondência dos trechos e os limites
+das linhas, sem comprovar a interpretação de uma causa. A geração do arquivo
+Markdown pertence à etapa seguinte.
+
+Para executar os testes do contrato no Windows
+
+```powershell
+.\.venv\Scripts\python.exe -m unittest discover -s tests -p "test_report.py" -v
+```
