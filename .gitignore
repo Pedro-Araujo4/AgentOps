@@ -16,6 +16,7 @@ venv/
 reports/
 docs/python/*/extracted/
 data/indexes/
+data/agentops.db*
 
 # Test, type-checker, and linter caches
 .pytest_cache/

@@ -16,6 +16,9 @@ dependencies = [
     "rich>=15.0.0,<16",
 ]
 
+[project.scripts]
+agentops = "agentops.presentation.cli:main"
+
 [tool.setuptools.packages.find]
 where = ["src"]
 include = ["agentops*"]

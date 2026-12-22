@@ -10,7 +10,33 @@ O código será organizado em camadas, com um agente investigador e ferramentas 
 
 ## Estado do projeto
 
-O projeto está em fase inicial. O ambiente e as dependências de base estão configurados; as funcionalidades serão adicionadas em etapas próprias, conforme os requisitos aprovados.
+A interface de terminal permite investigar arquivos, consultar informações e acessar o histórico local.
+
+## Interface de terminal
+
+Após instalar o pacote com `python -m pip install -e .`, execute na raiz do projeto:
+
+```powershell
+agentops
+agentops arquivo .\app.log
+agentops investigar .\app.log
+agentops investigar .\app.log --python-version 3.14
+agentops historico
+agentops pesquisar app
+```
+
+Também é possível usar `python -m agentops` no lugar de `agentops`.
+O menu solicita a confirmação da versão Python detectada no log. A opção
+`--python-version` informa a versão já confirmada. Sem terminal interativo,
+informe essa opção para usar a documentação. Apenas a versão 3.14 possui índice
+local previsto. Se o índice estiver indisponível, a investigação continua com
+um aviso. Para preparar o índice, consulte a seção de indexação abaixo.
+
+O histórico é gravado em `data/agentops.db`. Use
+`agentops --database caminho.db historico` para selecionar outro banco. Os relatórios ficam em `reports/`.
+Se o histórico falhar após salvar o relatório, a CLI informa seu caminho.
+Consultar arquivos, histórico e pesquisa não exige a chave Gemini. A investigação
+usa a API e pode consumir cota. O arquivo de origem é somente lido.
 
 ## Banco local e evolução do esquema
 
@@ -35,7 +61,7 @@ apagar o banco para atualizar o esquema. A versão inicial é 1.
 
 ## Ambiente de desenvolvimento
 
-Use Python 3.14. A configuração foi verificada com Python 3.14.3. As dependências de base estão declaradas no `pyproject.toml`; o projeto ainda não possui um comando executável, que será definido em uma tarefa posterior.
+Use Python 3.14. A configuração foi verificada com Python 3.14.3. As dependências estão declaradas no `pyproject.toml`.
 
 ### Windows (PowerShell)
 
@@ -83,7 +109,7 @@ Com o ambiente virtual ativo na raiz do repositório, instale o AgentOps e suas 
 python -m pip install -e .
 ```
 
-O modo editável instala o pacote a partir do código em `src/agentops`, sem copiar os arquivos para dentro do ambiente virtual. Ainda não há um comando de execução da aplicação.
+O modo editável instala o pacote a partir do código em `src/agentops` e disponibiliza o comando `agentops`.
 
 ## Chave da API Gemini
 
