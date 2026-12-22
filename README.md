@@ -237,3 +237,41 @@ uma causa da investigação. Um índice ausente ou incompatível gera
 Os testes de recuperação usam um índice temporário e embeddings determinísticos
 sem acessar o Gemini. Execute
 `python -m unittest discover -s tests -p "test_python_documentation.py" -v`.
+
+## Fluxo de investigação
+
+`InvestigationWorkflow` coordena a leitura do arquivo, a análise de erros,
+a consulta documental e a investigação pelo agente. O método `run` é assíncrono
+e retorna um `WorkflowResult` com o caminho de origem, a análise, a resposta do
+agente, os trechos documentais e os avisos. O arquivo de origem é aberto apenas
+para leitura.
+
+O chamador fornece um investigador e, opcionalmente, um provedor documental
+configurado para a versão de Python escolhida. O fluxo consulta a documentação
+usando os tipos de exceção e as mensagens de erro reconhecidos. Se nenhuma
+mensagem for reconhecida, o agente ainda investiga o log. Falhas do provedor
+geram avisos e a investigação continua. Erros de leitura ou do agente são
+propagados ao chamador. Um log vazio é rejeitado.
+
+Com os objetos `investigator` e `documentation` configurados conforme os exemplos
+anteriores, a execução pode ser feita assim.
+
+```python
+import asyncio
+from pathlib import Path
+
+from agentops.application.investigation_workflow import InvestigationWorkflow
+
+workflow = InvestigationWorkflow(investigator, documentation)
+result = asyncio.run(workflow.run(Path("application.log")))
+print(result.investigation)
+print(result.warnings)
+```
+
+A recuperação pode consumir cota da API de embeddings e o agente envia o log
+ao Gemini. Os testes do fluxo usam componentes simulados e não precisam de
+chave ou acesso à rede.
+
+```powershell
+.\.venv\Scripts\python.exe -m unittest discover -s tests -p "test_investigation_workflow.py" -v
+```

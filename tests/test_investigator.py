@@ -3,11 +3,12 @@
 import json
 import unittest
 from types import SimpleNamespace
-from unittest.mock import patch
+from unittest.mock import AsyncMock, patch
 
 from llama_index.core.llms import ChatMessage, ChatResponse
 
 from agentops.application.config import Settings
+from agentops.application.documentation_query import DocumentationExcerpt
 from agentops.application.investigator import InvestigationError
 from agentops.domain.investigation_result import (
     InvalidInvestigationResult,
@@ -77,6 +78,20 @@ class InvestigatorTests(unittest.IsolatedAsyncioTestCase):
         with self.assertRaisesRegex(InvestigationError, "Não foi possível") as caught:
             await investigator.investigate(LOG)
         self.assertNotIn("detalhe externo", str(caught.exception))
+
+    @patch("agentops.infrastructure.llama_investigator.FunctionAgent")
+    async def test_documentation_is_separate_from_log_evidence(self, agent):
+        agent.return_value.run = AsyncMock(return_value=SimpleNamespace(
+            response=SimpleNamespace(content=json.dumps(RESULT)),
+        ))
+        excerpt = DocumentationExcerpt("Descrição", "library/exceptions", "3.14")
+        investigator = LlamaInvestigator(Settings(google_api_key="test-key"))
+        result = await investigator.investigate(LOG, documentation=(excerpt,))
+        message = agent.return_value.run.await_args.kwargs["user_msg"]
+        payload = json.loads(message.split("\n", 1)[1])
+        self.assertEqual(payload["log"], LOG)
+        self.assertEqual(payload["documentation"][0]["source"], "library/exceptions")
+        self.assertEqual(result.facts[0].evidence.line, 2)
 
     async def test_empty_context_is_rejected(self):
         investigator = LlamaInvestigator(Settings(google_api_key="test-key"))
