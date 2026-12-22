@@ -34,7 +34,11 @@ um aviso. Para preparar o índice, consulte a seção de indexação abaixo.
 
 O histórico é gravado em `data/agentops.db`. Use
 `agentops --database caminho.db historico` para selecionar outro banco. Os relatórios ficam em `reports/`.
-Se o histórico falhar após salvar o relatório, a CLI informa seu caminho.
+Uma execução concluída registra o resultado e o caminho do relatório no histórico.
+Se o fluxo falhar, o serviço tenta salvar um relatório com o motivo e um registro
+com status `failed`. Se o relatório não puder ser salvo, o registro pode ficar
+sem caminho. Se o histórico falhar após salvar o relatório, a CLI informa seu
+caminho e exibe um aviso. Cancelamentos não são registrados como falhas.
 Consultar arquivos, histórico e pesquisa não exige a chave Gemini. A investigação
 usa a API e pode consumir cota. O arquivo de origem é somente lido.
 
