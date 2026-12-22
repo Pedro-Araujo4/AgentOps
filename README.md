@@ -302,11 +302,29 @@ restored.validate_evidence(log_text)
 O conversor usa os dados já coletados. Tracebacks incompletos são registrados
 como limitações. A validação estrutural verifica os campos e a versão. A
 verificação contra o texto confirma a correspondência dos trechos e os limites
-das linhas, sem comprovar a interpretação de uma causa. A geração do arquivo
-Markdown pertence à etapa seguinte.
+das linhas, sem comprovar a interpretação de uma causa.
 
 Para executar os testes do contrato no Windows
 
 ```powershell
 .\.venv\Scripts\python.exe -m unittest discover -s tests -p "test_report.py" -v
 ```
+
+## Relatórios Markdown
+
+`render_markdown` transforma um `InvestigationReport` em texto. Para salvar o
+arquivo, use `save_markdown_report`, que cria `reports/` quando necessário e
+retorna o caminho do arquivo. Um diretório alternativo pode ser informado.
+Os nomes incluem data UTC e UUID. A gravação usa criação exclusiva para evitar
+sobrescrever arquivos existentes. Erros de acesso são propagados ao chamador.
+
+```python
+from agentops.application.report_builder import build_report
+from agentops.infrastructure.report_writer import save_markdown_report
+
+report = build_report(workflow_result)
+path = save_markdown_report(report)
+```
+
+O relatório inclui as seções do contrato e os trechos de evidência. Quando
+não há recomendações, o documento informa que nenhuma está disponível.
